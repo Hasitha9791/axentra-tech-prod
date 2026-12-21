@@ -49,19 +49,34 @@
 
     // Particle systems (stardust behind sleigh/banner & subtle hoof frost mist)
     const particles = [];
-    const MAX_PARTICLES = 120;
     let particleEmitAccum = 0;
+    let isMobileScrolling = false;
+    let scrollResumeTimer = null;
+
+    function getMaxParticles() {
+      return width < 768 ? 36 : 110;
+    }
 
     function resize() {
       width = window.innerWidth;
       height = window.innerHeight;
-      dpr = width < 640 ? Math.min(window.devicePixelRatio || 1, 1.5) : Math.min(window.devicePixelRatio || 1, 2);
+      dpr = width < 768 ? 1 : Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       canvas.style.width = width + "px";
       canvas.style.height = height + "px";
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
+
+    window.addEventListener("scroll", () => {
+      if (width >= 768) return;
+      isMobileScrolling = true;
+      clearTimeout(scrollResumeTimer);
+      scrollResumeTimer = setTimeout(() => {
+        isMobileScrolling = false;
+        lastTimestamp = 0;
+      }, 150);
+    }, { passive: true });
 
     function getRigScale() {
       if (width >= 1180) return 0.78;
@@ -94,7 +109,7 @@
     }
 
     function spawnParticle(wx, wy, kind, rigScale) {
-      if (particles.length >= MAX_PARTICLES) return;
+      if (particles.length >= getMaxParticles()) return;
       const spread = kind === "mist" ? 9 * rigScale : 5 * rigScale;
       particles.push({
         kind, // "star" | "gold" | "mist" | "ruby"
@@ -191,15 +206,19 @@
           ctx.fillStyle = `rgba(248, 113, 113, ${(alpha * 0.8).toFixed(3)})`;
           ctx.fill();
         } else {
-          // Soft icy frost mist
+          // Soft icy frost mist (flat lightweight alpha circle on mobile to skip per-particle radial gradients)
           const rad = p.size * (0.85 + t * 0.9);
-          const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, rad);
-          g.addColorStop(0, `rgba(255, 255, 255, ${(alpha * 0.42).toFixed(3)})`);
-          g.addColorStop(0.55, `rgba(186, 230, 253, ${(alpha * 0.22).toFixed(3)})`);
-          g.addColorStop(1, "rgba(186, 230, 253, 0)");
           ctx.beginPath();
           ctx.arc(p.x, p.y, rad, 0, Math.PI * 2);
-          ctx.fillStyle = g;
+          if (width < 768) {
+            ctx.fillStyle = `rgba(224, 242, 254, ${(alpha * 0.30).toFixed(3)})`;
+          } else {
+            const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, rad);
+            g.addColorStop(0, `rgba(255, 255, 255, ${(alpha * 0.42).toFixed(3)})`);
+            g.addColorStop(0.55, `rgba(186, 230, 253, ${(alpha * 0.22).toFixed(3)})`);
+            g.addColorStop(1, "rgba(186, 230, 253, 0)");
+            ctx.fillStyle = g;
+          }
           ctx.fill();
         }
       }
@@ -812,7 +831,7 @@
       const bannerLen = 194;
       const halfH = 19;
       const baseY = -2;
-      const segs = 24;
+      const segs = width < 768 ? 12 : 24;
 
       function waveOffset(u) {
         // Anchored gently at u=0 (sleigh end), rippling smoothly toward u=1 (free swallowtail end)
@@ -1049,8 +1068,17 @@
 
     function frame(timestamp) {
       if (!isTabVisible) return;
+      if (isMobileScrolling) {
+        rafId = requestAnimationFrame(frame);
+        return;
+      }
+      // Smooth 30fps cap on mobile (< 768px) to cut mobile GPU fillrate in half
+      if (width < 768 && lastTimestamp && timestamp - lastTimestamp < 31) {
+        rafId = requestAnimationFrame(frame);
+        return;
+      }
       if (!lastTimestamp) lastTimestamp = timestamp;
-      const dt = Math.min(0.05, Math.max(0.001, (timestamp - lastTimestamp) / 1000));
+      const dt = Math.min(0.06, Math.max(0.001, (timestamp - lastTimestamp) / 1000));
       lastTimestamp = timestamp;
       simTime += dt;
 

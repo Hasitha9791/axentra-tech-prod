@@ -4435,5 +4435,112 @@ body.corporate-light .hero-slide:not(.active) .hero-slide-video {
   animation-play-state: paused !important;
 }
 
+/* GPU-composited hero progress bar (transform: scaleX instead of layout-thrashing width) */
+body.corporate-light .hero-progress-bar {
+  width: 100% !important;
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
+}
+
+/* Aggressive Mobile GPU & Scroll-FPS Acceleration (<= 768px) */
+@media (max-width: 768px) {
+  /* 1. Eliminate expensive per-scroll-frame framebuffer blur readbacks */
+  body.corporate-light #navbar,
+  body.corporate-light #navbar.scrolled,
+  body.corporate-light .mobile-sticky-cta-bar,
+  body.corporate-light .hamburger,
+  body.corporate-light .btn-cinematic-primary,
+  body.corporate-light .btn-cinematic-outline,
+  body.corporate-light .service-card,
+  body.corporate-light .why-card,
+  body.corporate-light .industry-card,
+  body.corporate-light .template-card,
+  body.corporate-light .portfolio-card,
+  body.corporate-light .team-card,
+  body.corporate-light .process-step,
+  body.corporate-light .tech-item,
+  body.corporate-light .contact-shell,
+  body.corporate-light .corp-promo-overlay,
+  body.corporate-light .lightbox,
+  body.corporate-light .quote-modal-content,
+  body.corporate-light .case-modal .case-modal-content {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  body.corporate-light #navbar,
+  body.corporate-light #navbar.scrolled {
+    background: #ffffff !important;
+  }
+
+  body.corporate-light .mobile-sticky-cta-bar {
+    background: #ffffff !important;
+  }
+
+  /* 2. Remove live shader filters from playing <video> & double drop-shadows on hero text */
+  body.corporate-light .hero-slide-video {
+    filter: none !important;
+    transform: none !important;
+  }
+
+  body.corporate-light .hero-slide-bg {
+    filter: none !important;
+    transform: none !important;
+    transition: none !important;
+    will-change: auto !important;
+  }
+
+  body.corporate-light .hero-slide .gradient-text,
+  body.corporate-light .hero-slide.slide-saas .gradient-text,
+  body.corporate-light .hero-slide.slide-web .gradient-text,
+  body.corporate-light .hero-slide.slide-health .gradient-text,
+  body.corporate-light .hero-slide.slide-offer .gradient-text {
+    filter: none !important;
+  }
+
+  /* Slightly lighter overlay compensates for removing video CSS filter with 0 GPU cost */
+  body.corporate-light .hero-slide-overlay {
+    background: linear-gradient(
+      180deg,
+      rgba(11, 23, 42, 0.36) 0%,
+      rgba(11, 23, 42, 0.22) 45%,
+      rgba(11, 23, 42, 0.54) 100%
+    ) !important;
+  }
+
+  /* 3. Stop infinite background GPU/paint animations on mobile */
+  body.corporate-light .logo-circle::before,
+  body.corporate-light .cta-orb,
+  body.corporate-light .hero-orb {
+    animation: none !important;
+  }
+
+  body.corporate-light .cta-orb,
+  body.corporate-light .hero-orb {
+    display: none !important;
+  }
+
+  /* 4. Lighter card shadows & instant touch-scroll paint performance */
+  body.corporate-light .service-card,
+  body.corporate-light .why-card,
+  body.corporate-light .industry-card,
+  body.corporate-light .template-card,
+  body.corporate-light .portfolio-card,
+  body.corporate-light .team-card,
+  body.corporate-light .greview-card,
+  body.corporate-light .about-profile-card,
+  body.corporate-light .contact-shell {
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06) !important;
+  }
+
+  /* Disable heavy AOS slide transforms on mobile so fast scroll never stalls or blanks */
+  body.corporate-light [data-aos] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
 
 

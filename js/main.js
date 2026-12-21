@@ -127,6 +127,11 @@ function initParticles() {
 function initAOS() {
   const e = document.querySelectorAll("[data-aos]");
   if (!e.length) return;
+  // On mobile viewports, reveal immediately with zero observer/timer overhead
+  if (window.innerWidth <= 768) {
+    e.forEach((el) => el.classList.add("aos-animate"));
+    return;
+  }
   const t = new IntersectionObserver(
     (e) => {
       e.forEach((e) => {
@@ -2232,9 +2237,15 @@ function initShowcaseSlider() {
     }
   });
 
+  const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  const isDataSaverOrSlowNet = Boolean(
+    conn && (conn.saveData || conn.effectiveType === "slow-2g" || conn.effectiveType === "2g")
+  );
+
   function syncSlideVideos() {
-    if (!slideVideos.length) return;
+    if (!slideVideos.length || isDataSaverOrSlowNet) return;
     const shouldPlayActive = !isVideoUserPaused && isHeroInView && !document.hidden;
+    const isMobileViewport = window.innerWidth <= 768;
     const nextIndex = (currentIndex + 1) % slides.length;
     slides.forEach((slide, i) => {
       const video = slide.querySelector(".hero-slide-video");
@@ -2245,7 +2256,8 @@ function initShowcaseSlider() {
         }
         tryPlayVideo(video);
       } else {
-        if (i === nextIndex && video.readyState === 0) {
+        // On mobile, only pre-buffer next video on desktop/tablet to save cellular bandwidth & decoder RAM
+        if (!isMobileViewport && i === nextIndex && video.readyState === 0) {
           video.load();
         }
         video.pause();
@@ -2351,19 +2363,24 @@ function initShowcaseSlider() {
     showSlide(currentIndex - 1);
   }
 
+  let lastProgressPaint = 0;
   function stepProgress(timestamp) {
     if (!startTime) startTime = timestamp - pausedElapsed;
     const elapsed = timestamp - startTime;
-    const pct = Math.min(100, (elapsed / AUTO_PLAY_DELAY) * 100);
+    const ratio = Math.min(1, elapsed / AUTO_PLAY_DELAY);
 
-    if (progressBar) {
-      progressBar.style.width = pct + "%";
-    }
+    // Throttle progress bar visual transform to ~20fps using GPU scaleX (zero layout reflow!)
+    if (!lastProgressPaint || timestamp - lastProgressPaint >= 48 || ratio >= 1) {
+      lastProgressPaint = timestamp;
+      if (progressBar) {
+        progressBar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+      }
 
-    const activeTab = tabs[currentIndex];
-    if (activeTab) {
-      const line = activeTab.querySelector(".tab-progress-line");
-      if (line) line.style.width = pct + "%";
+      const activeTab = tabs[currentIndex];
+      if (activeTab) {
+        const line = activeTab.querySelector(".tab-progress-line");
+        if (line) line.style.width = (ratio * 100).toFixed(1) + "%";
+      }
     }
 
     if (elapsed >= AUTO_PLAY_DELAY) {
@@ -2378,8 +2395,9 @@ function initShowcaseSlider() {
       cancelAnimationFrame(progressAnim);
       progressAnim = null;
     }
+    lastProgressPaint = 0;
     if (progressBar) {
-      progressBar.style.width = "0%";
+      progressBar.style.transform = "scaleX(0)";
     }
     tabs.forEach((tab) => {
       const line = tab.querySelector(".tab-progress-line");
@@ -3009,9 +3027,24 @@ function initCorporateChristmasSnow() {
   let rafId = null;
   let isVisible = !document.hidden;
   let isPaused = false;
+  let isScrollingMobile = false;
+  let scrollResumeTimer = null;
   let lastFrameTs = 0;
   let resizeTimer = null;
-  const TARGET_FRAME_MS = 1000 / 32; // Smooth 30-32fps saves >50% CPU/GPU vs uncapped 60-144Hz
+
+  function getTargetFrameMs() {
+    return width < 768 ? 1000 / 20 : 1000 / 32; // Ultra-light 20fps on phones, smooth 32fps on desktop
+  }
+
+  window.addEventListener("scroll", () => {
+    if (width >= 768) return;
+    isScrollingMobile = true;
+    clearTimeout(scrollResumeTimer);
+    scrollResumeTimer = setTimeout(() => {
+      isScrollingMobile = false;
+      lastFrameTs = 0;
+    }, 150);
+  }, { passive: true });
 
   // Pre-render each ornament/snowflake type ONCE onto tiny offscreen sprites
   function makeSprite(size, drawFn) {
@@ -3095,7 +3128,7 @@ function initCorporateChristmasSnow() {
   function resize() {
     width = window.innerWidth;
     height = window.innerHeight;
-    dpr = width < 640 ? Math.min(window.devicePixelRatio || 1, 1.5) : Math.min(window.devicePixelRatio || 1, 2);
+    dpr = width < 768 ? 1 : Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
     canvas.style.width = width + "px";
@@ -3104,9 +3137,9 @@ function initCorporateChristmasSnow() {
   }
 
   function getFlakeCount() {
-    if (width < 640) return 18;
-    if (width < 1024) return 30;
-    return 44;
+    if (width < 768) return 11;
+    if (width < 1024) return 26;
+    return 40;
   }
 
   function createFlake(initialSpread) {
@@ -3165,7 +3198,8 @@ function initCorporateChristmasSnow() {
     if (!isVisible || isPaused) return;
     rafId = requestAnimationFrame(loop);
 
-    if (lastFrameTs && ts - lastFrameTs < TARGET_FRAME_MS) return;
+    if (isScrollingMobile) return;
+    if (lastFrameTs && ts - lastFrameTs < getTargetFrameMs()) return;
     const dt = lastFrameTs ? Math.min(0.08, (ts - lastFrameTs) / 1000) : 0.032;
     lastFrameTs = ts;
 

@@ -67,20 +67,13 @@ body.corporate-light.christmas-corporate #navbar::after {
   background: linear-gradient(
     90deg,
     #047857 0%,
-    #10b981 22%,
-    #d4a017 48%,
-    #b91c1c 74%,
+    #10b981 24%,
+    #d4a017 50%,
+    #b91c1c 76%,
     #047857 100%
   );
-  background-size: 200% 100%;
-  animation: xmasHairlineShimmer 12s linear infinite;
   opacity: 0.88;
   pointer-events: none;
-}
-
-@keyframes xmasHairlineShimmer {
-  0% { background-position: 0% 50%; }
-  100% { background-position: 200% 50%; }
 }
 
 /* --------------------------------------------------------------------------
@@ -283,10 +276,42 @@ body.corporate-light.christmas-corporate .marquee-strip {
 }
 
 @media (max-width: 768px) {
-  body.corporate-light.christmas-corporate .about-section,
-  body.corporate-light.christmas-corporate .templates-section,
+  /* Streamline multi-layer SVG/radial backgrounds on mobile for fast tile rasterization */
+  body.corporate-light.christmas-corporate .about-section {
+    background: linear-gradient(180deg, #ffffff 0%, #f4fbf8 100%) !important;
+  }
+  body.corporate-light.christmas-corporate .services-section {
+    background: linear-gradient(180deg, #eef6ff 0%, #f4f9ff 100%) !important;
+  }
+  body.corporate-light.christmas-corporate .process-section {
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%) !important;
+  }
+  body.corporate-light.christmas-corporate .tech-section {
+    background: linear-gradient(180deg, #eef3fc 0%, #f3f7fd 100%) !important;
+  }
+  body.corporate-light.christmas-corporate .templates-section {
+    background: linear-gradient(180deg, #effaf5 0%, #f7fdf9 100%) !important;
+  }
+  body.corporate-light.christmas-corporate .portfolio-section {
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%) !important;
+  }
+  body.corporate-light.christmas-corporate .greviews-section {
+    background: linear-gradient(180deg, #f0f7ff 0%, #f7fbff 100%) !important;
+  }
+  body.corporate-light.christmas-corporate .why-section {
+    background: linear-gradient(180deg, #f1fbf7 0%, #f7fcfa 100%) !important;
+  }
+  body.corporate-light.christmas-corporate .team-section {
+    background: linear-gradient(180deg, #eef3fb 0%, #f5f8fd 100%) !important;
+  }
   body.corporate-light.christmas-corporate .contact-section {
-    background-size: 210px 170px, 150px 150px, auto, auto, auto !important;
+    background: linear-gradient(135deg, #eef6ff 0%, #effaf5 100%) !important;
+  }
+  body.corporate-light.christmas-corporate .cta-banner {
+    background: linear-gradient(135deg, #0b172a 0%, #063b2f 55%, #0f172a 100%) !important;
+  }
+  body.corporate-light.christmas-corporate .footer {
+    background-image: linear-gradient(180deg, #0d1729 0%, #091120 100%) !important;
   }
 }
 
