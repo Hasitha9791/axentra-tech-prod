@@ -140,10 +140,10 @@
   <link rel="stylesheet" href="css/style.css?v=7.3" />
 
   <!-- Enterprise Corporate White / Light Theme Stylesheet -->
-  <link rel="stylesheet" href="css/corporate-light.css?v=8.8" />
+  <link rel="stylesheet" href="css/corporate-light.css?v=9.0" />
 
   <!-- Executive Corporate Christmas & Winter Holiday Theme Layer -->
-  <link rel="stylesheet" href="css/christmas-corporate.css?v=2.5" />
+  <link rel="stylesheet" href="css/christmas-corporate.css?v=2.6" />
 
   <!-- Critical Inlined Responsive Layout Rules -->
   <style id="hero-live-accent-theme">
@@ -163,166 +163,8 @@
   <canvas id="tech-canvas" class="tech-canvas" aria-hidden="true"></canvas>
   <!-- Subtle Executive Winter Snowfall Layer -->
   <canvas id="snow-canvas" class="snow-canvas" aria-hidden="true"></canvas>
-
-  <!-- Periodic Full-Screen Flying Santa, Reindeer & Merry Christmas Banner -->
-  <div class="santa-flight-layer" id="santa-flight-layer" aria-hidden="true">
-    <div class="santa-flight-rig" id="santa-flight-rig">
-      <svg class="santa-flight-svg" viewBox="0 0 560 118" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Santa flying in sleigh with reindeer and Merry Christmas banner">
-        <defs>
-          <linearGradient id="santaRibbonGrad" x1="34" y1="30" x2="222" y2="74" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#dc2626"/>
-            <stop offset="52%" stop-color="#b91c1c"/>
-            <stop offset="100%" stop-color="#991b1b"/>
-          </linearGradient>
-          <linearGradient id="santaSleighGrad" x1="252" y1="42" x2="358" y2="96" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#dc2626"/>
-            <stop offset="65%" stop-color="#b91c1c"/>
-            <stop offset="100%" stop-color="#7f1d1d"/>
-          </linearGradient>
-          <linearGradient id="santaGoldGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#fde047"/>
-            <stop offset="50%" stop-color="#eab308"/>
-            <stop offset="100%" stop-color="#b45309"/>
-          </linearGradient>
-          <linearGradient id="deerBackGrad" x1="386" y1="24" x2="462" y2="92" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#a16207"/>
-            <stop offset="55%" stop-color="#854d0e"/>
-            <stop offset="100%" stop-color="#713f12"/>
-          </linearGradient>
-          <linearGradient id="deerLeadGrad" x1="466" y1="22" x2="546" y2="92" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#b45309"/>
-            <stop offset="55%" stop-color="#92400e"/>
-            <stop offset="100%" stop-color="#78350f"/>
-          </linearGradient>
-          <radialGradient id="rudolphGlow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#ef4444" stop-opacity="0.95"/>
-            <stop offset="45%" stop-color="#f87171" stop-opacity="0.55"/>
-            <stop offset="100%" stop-color="#ef4444" stop-opacity="0"/>
-          </radialGradient>
-        </defs>
-
-        <g>
-          <!-- Golden Stardust Trail -->
-          <g class="santa-sparkles">
-            <path class="santa-sparkle s1" d="M16 42L18 47L23 49L18 51L16 56L14 51L9 49L14 47Z" fill="#facc15"/>
-            <path class="santa-sparkle s2" d="M28 65L29.5 68.5L33 70L29.5 71.5L28 75L26.5 71.5L23 70L26.5 68.5Z" fill="#fde047"/>
-            <circle class="santa-sparkle s3" cx="8" cy="60" r="2.2" fill="#f59e0b"/>
-            <circle class="santa-sparkle s4" cx="25" cy="34" r="1.8" fill="#38bdf8"/>
-            <circle class="santa-sparkle s5" cx="240" cy="40" r="1.8" fill="#fde047"/>
-          </g>
-
-          <!-- Trailing Festive "Merry Christmas!" Banner -->
-          <g class="santa-banner-group">
-            <!-- Tow ropes from banner to sleigh -->
-            <path d="M220 41C234 43 244 48 256 54" stroke="#eab308" stroke-width="1.7" stroke-linecap="round"/>
-            <path d="M220 65C234 65 245 64 256 64" stroke="#eab308" stroke-width="1.7" stroke-linecap="round"/>
-
-            <!-- Ribbon body with swallowtail left cut -->
-            <path d="M36 33C92 26 156 40 220 33L222 73C158 80 94 66 36 73L50 53L36 33Z" fill="url(#santaRibbonGrad)" stroke="url(#santaGoldGrad)" stroke-width="2.2" stroke-linejoin="round"/>
-            <!-- Subtle inner gold stitch line -->
-            <path d="M48 39C98 33 156 46 215 40M48 67C98 61 156 74 215 68" stroke="#fef08a" stroke-width="0.9" stroke-opacity="0.7" stroke-dasharray="3 2.5"/>
-            <!-- Vertical gold pole trim at banner front -->
-            <rect x="218" y="30" width="4.5" height="46" rx="2.2" fill="url(#santaGoldGrad)"/>
-
-            <!-- Small festive stars flanking banner text -->
-            <path d="M62 50L63.5 53L66.5 54L63.5 55L62 58L60.5 55L57.5 54L60.5 53Z" fill="#fef08a"/>
-            <path d="M206 50L207.5 53L210.5 54L207.5 55L206 58L204.5 55L201.5 54L204.5 53Z" fill="#fef08a"/>
-
-            <!-- Clear Crisp Greeting Text -->
-            <text x="134" y="59" text-anchor="middle" fill="#ffffff" font-family="'Space Grotesk', 'Inter', sans-serif" font-size="14.5" font-weight="800" letter-spacing="0.35">Merry Christmas!</text>
-          </g>
-
-          <!-- Santa Claus & Sleigh -->
-          <g class="santa-sleigh-group">
-            <!-- Gift Sack & Wrapped Presents in Sleigh Back -->
-            <path d="M262 58C258 44 266 34 281 36C293 37 300 47 297 60Z" fill="#15803d" stroke="#166534" stroke-width="1.2"/>
-            <!-- Wrapped Gift Box 1 (Gold) -->
-            <rect x="267" y="34" width="13" height="12" rx="2" transform="rotate(-12 267 34)" fill="#facc15" stroke="#b45309" stroke-width="1"/>
-            <path d="M273 33L275 45M266 40L280 37" stroke="#b91c1c" stroke-width="1.6"/>
-            <!-- Wrapped Gift Box 2 (Emerald/Blue) -->
-            <rect x="281" y="37" width="12" height="11" rx="2" transform="rotate(8 281 37)" fill="#0284c7" stroke="#0369a1" stroke-width="1"/>
-            <path d="M287 37L285 48M280 42L292 43" stroke="#fef08a" stroke-width="1.5"/>
-
-            <!-- Santa Claus Seated -->
-            <!-- Red torso & arm holding reins -->
-            <path d="M298 63C299 48 308 42 320 43C329 44 334 51 335 63Z" fill="#dc2626"/>
-            <path d="M322 50L342 46" stroke="#dc2626" stroke-width="6.5" stroke-linecap="round"/>
-            <circle cx="344" cy="46" r="3.4" fill="#1e293b"/>
-            <!-- Santa Black Belt & Gold Buckle -->
-            <path d="M300 58H332" stroke="#0f172a" stroke-width="3.2"/>
-            <rect x="315" y="55.8" width="5.5" height="4.4" rx="1" fill="#facc15"/>
-            <!-- Santa Head & Face -->
-            <circle cx="315" cy="34" r="8.2" fill="#fed7aa" stroke="#ea580c" stroke-width="0.6"/>
-            <!-- Rosy cheek & smiling eye -->
-            <circle cx="319" cy="33" r="1.15" fill="#0f172a"/>
-            <circle cx="319.5" cy="35.6" r="1.6" fill="#fb7185" fill-opacity="0.75"/>
-            <!-- Fluffy White Beard & Mustache -->
-            <path d="M308 36C308 44 314 48 320 46C325 44 326 39 323 36C320 38 313 38 308 36Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.9"/>
-            <!-- Santa Hat -->
-            <path d="M305 30C305 20 315 17 322 22C319 25 322 28 323 30Z" fill="#dc2626"/>
-            <path d="M306 23C300 24 297 27 296 31" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round"/>
-            <circle cx="295" cy="32" r="3.2" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.8"/>
-            <rect x="305" y="27.5" width="18.5" height="4.2" rx="2.1" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.8"/>
-
-            <!-- Sleigh Hull (Crimson with Gold Trim) -->
-            <path d="M254 53C257 69 266 80 282 81H339C351 81 358 72 356 61C354 56 347 55 344 59C341 64 334 65 325 65H286C275 65 268 57 265 50C261 48 255 49 254 53Z" fill="url(#santaSleighGrad)" stroke="#7f1d1d" stroke-width="1"/>
-            <!-- Sweeping Gold Upper Sleigh Trim -->
-            <path d="M257 51C266 54 272 64 286 64H327C337 64 343 62 347 57C351 54 356 56 356 62" stroke="url(#santaGoldGrad)" stroke-width="2.6" stroke-linecap="round"/>
-            <!-- Small Gold Star Emblem on Sleigh Side -->
-            <path d="M308 69L309.4 72L312.6 72.5L310.3 74.6L310.9 77.8L308 76.2L305.1 77.8L305.7 74.6L303.4 72.5L306.6 72Z" fill="#fde047"/>
-
-            <!-- Golden Sleigh Runners & Struts -->
-            <path d="M279 81V91M332 81V91" stroke="url(#santaGoldGrad)" stroke-width="3" stroke-linecap="round"/>
-            <path d="M260 92H352C361 92 367 86 367 79C367 75 363 73 360 76" stroke="url(#santaGoldGrad)" stroke-width="3.4" stroke-linecap="round"/>
-          </g>
-
-          <!-- Sweeping Golden Reins Connecting Sleigh to Both Reindeer -->
-          <path d="M344 46C372 56 398 54 426 48C454 42 480 46 510 47" stroke="#eab308" stroke-width="1.5" stroke-linecap="round"/>
-          <path d="M354 66C378 65 398 62 418 59C448 56 476 58 504 56" stroke="#d97706" stroke-width="1.2" stroke-opacity="0.85" stroke-linecap="round"/>
-
-          <!-- Reindeer 1 (Back Leaping Reindeer) -->
-          <g class="santa-reindeer santa-reindeer-1">
-            <!-- Antlers -->
-            <path d="M437 31L434 21M434 25L430 22M436 24L440 21M441 31L445 20M443 24L448 22" stroke="#451a03" stroke-width="1.7" stroke-linecap="round"/>
-            <!-- Hind & Front Leaping Legs -->
-            <path d="M402 63L390 77L386 83M407 64L399 79L396 86" stroke="#713f12" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M431 61L444 71L452 68M428 63L439 77L446 79" stroke="#854d0e" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
-            <!-- Body, Neck & Head -->
-            <path d="M396 56C404 49 422 49 432 52L437 37C438 33 443 32 448 34L455 37C457 38 456 42 453 43L445 43L441 56C439 64 429 66 414 66C403 66 396 62 396 56Z" fill="url(#deerBackGrad)"/>
-            <!-- Small fluffy tail -->
-            <path d="M397 54L391 50" stroke="#fef3c7" stroke-width="3.2" stroke-linecap="round"/>
-            <!-- Festive Crimson Collar & Gold Bell -->
-            <path d="M432 47L442 51" stroke="#dc2626" stroke-width="3.4" stroke-linecap="round"/>
-            <circle cx="439" cy="52" r="2.2" fill="#facc15"/>
-            <circle cx="445" cy="36.8" r="1.1" fill="#0f172a"/>
-          </g>
-
-          <!-- Reindeer 2 (Lead Reindeer - Rudolph with Glowing Red Nose) -->
-          <g class="santa-reindeer santa-reindeer-2">
-            <!-- Antlers -->
-            <path d="M518 28L515 17M516 22L511 19M517 21L521 18M522 28L527 16M525 21L530 19" stroke="#451a03" stroke-width="1.8" stroke-linecap="round"/>
-            <!-- Hind & Front Leaping Legs -->
-            <path d="M482 61L469 76L464 82M488 62L479 78L476 85" stroke="#78350f" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M512 59L526 69L535 66M509 61L521 76L529 78" stroke="#92400e" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
-            <!-- Body, Neck & Head -->
-            <path d="M476 54C485 46 503 46 513 50L518 34C519 30 524 29 530 31L538 35C540 36 539 40 536 41L527 41L523 54C520 62 510 64 495 64C483 64 476 60 476 54Z" fill="url(#deerLeadGrad)"/>
-            <!-- Small fluffy tail -->
-            <path d="M477 52L470 48" stroke="#fef3c7" stroke-width="3.4" stroke-linecap="round"/>
-            <!-- Festive Crimson Harness & Gold Bells -->
-            <path d="M513 44L524 49" stroke="#dc2626" stroke-width="3.6" stroke-linecap="round"/>
-            <path d="M494 49C498 55 506 58 515 57" stroke="#dc2626" stroke-width="2.4" stroke-linecap="round"/>
-            <circle cx="520" cy="50" r="2.4" fill="#facc15"/>
-            <circle cx="505" cy="57" r="2" fill="#facc15"/>
-            <!-- Eye -->
-            <circle cx="527" cy="34.2" r="1.2" fill="#0f172a"/>
-            <!-- Glowing Rudolph Nose -->
-            <circle cx="539.5" cy="37.2" r="7.5" fill="url(#rudolphGlow)" class="rudolph-nose-glow"/>
-            <circle cx="539.5" cy="37.2" r="2.7" fill="#ef4444"/>
-          </g>
-        </g>
-      </svg>
-    </div>
-  </div>
+  <!-- Live 60fps Flying Santa, Articulated Reindeer & Waving Merry Christmas Banner -->
+  <canvas id="santa-canvas" class="santa-canvas" aria-hidden="true"></canvas>
 
   <!-- ===== PRELOADER ===== -->
   <div id="preloader">
@@ -333,7 +175,7 @@
     <div class="preloader-inner">
       <div class="preloader-logo">
         <div class="preloader-glow"></div>
-        <img src="assets/logo1.png" alt="Axentra Tech Software Solution" />
+        <img src="assets/logo1.png" alt="Axentra Tech Software Solution" width="64" height="64" decoding="async" fetchpriority="high" />
       </div>
       <p class="preloader-tagline">Custom Software &amp; Enterprise Engineering</p>
       <div class="preloader-bar">
@@ -348,7 +190,7 @@
     <nav class="nav-container" aria-label="Main Navigation">
       <a href="#home" class="nav-logo" aria-label="Axentra Tech Software Solution Home">
         <div class="logo-circle">
-          <img src="assets/logo1.png" alt="Axentra Tech Software Solution Logo" width="44" height="44" decoding="async" />
+          <img src="assets/logo1.png" alt="Axentra Tech Software Solution Logo" width="44" height="44" decoding="async" fetchpriority="high" />
         </div>
         <span class="logo-brand-stack">
           <span class="logo-text">Axentra<em>Tech</em></span>
@@ -494,6 +336,10 @@
             muted
             loop
             playsinline
+            webkit-playsinline="true"
+            x5-playsinline="true"
+            disablepictureinpicture
+            disableremoteplayback
             preload="auto"
             poster="assets/slide_enterprise_saas.jpg"
             aria-hidden="true"
@@ -524,7 +370,11 @@
             muted
             loop
             playsinline
-            preload="auto"
+            webkit-playsinline="true"
+            x5-playsinline="true"
+            disablepictureinpicture
+            disableremoteplayback
+            preload="none"
             poster="assets/slide_web_development.jpg"
             aria-hidden="true"
           >
@@ -554,7 +404,11 @@
             muted
             loop
             playsinline
-            preload="auto"
+            webkit-playsinline="true"
+            x5-playsinline="true"
+            disablepictureinpicture
+            disableremoteplayback
+            preload="none"
             poster="assets/slide_healthcare_emr.jpg"
             aria-hidden="true"
           >
@@ -584,7 +438,11 @@
             muted
             loop
             playsinline
-            preload="auto"
+            webkit-playsinline="true"
+            x5-playsinline="true"
+            disablepictureinpicture
+            disableremoteplayback
+            preload="none"
             poster="assets/slide_web_development.jpg"
             aria-hidden="true"
           >
@@ -2393,10 +2251,10 @@
     <i class="fas fa-chevron-up"></i>
   </button>
 
-  <!-- EmailJS SDK -->
-  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js" defer></script>
-  <!-- Main JS -->
-  <script src="js/main.js?v=8.6" defer></script>
+  <!-- Main JS (EmailJS SDK is lazy-loaded on demand when a form is used) -->
+  <script src="js/main.js?v=8.9" defer></script>
+  <!-- Live 60fps Flying Santa, Articulated Reindeer & Stardust Engine -->
+  <script src="js/santa-flight.js?v=1.2" defer></script>
   <!-- Corporate Promotional Offer Modal JS -->
   <script src="js/promo.js?v=7.3" defer></script>
 </body>

@@ -3734,10 +3734,12 @@ body.corporate-light .footer-brand .footer-logo em {
 }
 
 /* --------------------------------------------------------------------------
-   19. HERO BACKGROUND VIDEO LAYER (VIVID FULL-BLEED PLAYBACK & CLEAN STACKING)
+   19. HERO BACKGROUND VIDEO LAYER (VIVID FULL-BLEED PLAYBACK & MOBILE CLARITY)
    -------------------------------------------------------------------------- */
 .hero-slide-bg {
   z-index: 0 !important;
+  opacity: 1 !important;
+  filter: brightness(1.04) contrast(1.06) saturate(1.12) !important;
 }
 
 .hero-slide-video {
@@ -3754,16 +3756,31 @@ body.corporate-light .footer-brand .footer-logo em {
   object-position: center center !important;
   z-index: 1 !important;
   pointer-events: none !important;
-  opacity: 1 !important;
-  transition: opacity 0.5s ease;
-  filter: brightness(1.06) contrast(1.06) saturate(1.12);
+  opacity: 0;
+  transition: opacity 0.55s ease;
+  filter: brightness(1.08) contrast(1.06) saturate(1.12);
   transform: translateZ(0);
-  background: #0f172a;
+  background: transparent !important;
+}
+
+.hero-slide-video.is-ready {
+  opacity: 1 !important;
 }
 
 .hero-slide-video.is-error {
   opacity: 0 !important;
   display: none !important;
+}
+
+/* Suppress native iOS/Android video play-button overlays */
+.hero-slide-video::-webkit-media-controls,
+.hero-slide-video::-webkit-media-controls-panel,
+.hero-slide-video::-webkit-media-controls-play-button,
+.hero-slide-video::-webkit-media-controls-start-playback-button {
+  display: none !important;
+  opacity: 0 !important;
+  -webkit-appearance: none !important;
+  pointer-events: none !important;
 }
 
 .hero-slide-overlay {
@@ -3772,6 +3789,70 @@ body.corporate-light .footer-brand .footer-logo em {
 
 .hero-slide-content-center {
   z-index: 3 !important;
+}
+
+@media (max-width: 768px) {
+  /* Balanced cinematic hero height on portrait mobile so 16:9 videos aren't over-cropped */
+  body.corporate-light .hero {
+    min-height: clamp(490px, 72dvh, 590px) !important;
+    padding-top: 68px !important;
+    padding-bottom: 0 !important;
+  }
+
+  body.corporate-light .hero-slide {
+    padding: 88px 16px 38px !important;
+  }
+
+  body.corporate-light .hero-slide-bg {
+    background-position: center center !important;
+    filter: brightness(1.08) contrast(1.06) saturate(1.14) !important;
+  }
+
+  body.corporate-light .hero-slide-video {
+    object-fit: cover !important;
+    object-position: center 42% !important;
+    filter: brightness(1.14) contrast(1.08) saturate(1.16) !important;
+  }
+
+  /* Lighter mobile overlay so background video remains clearly visible while keeping text sharp */
+  body.corporate-light .hero-slide-overlay {
+    background:
+      radial-gradient(ellipse 92% 72% at 50% 52%, rgba(11, 23, 42, 0.24) 0%, rgba(11, 23, 42, 0.36) 62%, rgba(11, 23, 42, 0.56) 100%),
+      linear-gradient(180deg, rgba(11, 23, 42, 0.44) 0%, rgba(11, 23, 42, 0.14) 36%, rgba(11, 23, 42, 0.24) 68%, rgba(11, 23, 42, 0.58) 100%) !important;
+  }
+
+  body.corporate-light .hero-cinematic-title {
+    font-size: clamp(1.52rem, 6.2vw, 2.05rem) !important;
+    line-height: 1.18 !important;
+    margin-bottom: 10px !important;
+  }
+
+  body.corporate-light .hero-cinematic-desc {
+    font-size: 0.87rem !important;
+    line-height: 1.52 !important;
+    margin-bottom: 18px !important;
+  }
+
+  body.corporate-light .hero-slide.slide-offer .hero-cinematic-title {
+    font-size: clamp(1.38rem, 5.4vw, 1.85rem) !important;
+    margin-bottom: 10px !important;
+  }
+
+  body.corporate-light .hero-slide.slide-offer .hero-cinematic-desc {
+    font-size: 0.85rem !important;
+    line-height: 1.5 !important;
+    margin-bottom: 16px !important;
+  }
+
+  body.corporate-light .hero-cinematic-actions {
+    gap: 9px !important;
+  }
+
+  body.corporate-light .btn-cinematic-primary,
+  body.corporate-light .btn-cinematic-outline {
+    padding: 11px 16px !important;
+    font-size: 0.88rem !important;
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -4320,6 +4401,38 @@ body.corporate-light .quote-modal-form select {
     font-size: 0.65rem !important;
     line-height: 1.25 !important;
   }
+}
+
+/* --------------------------------------------------------------------------
+   22. RUNTIME & RENDERING PERFORMANCE OPTIMIZATIONS
+   -------------------------------------------------------------------------- */
+/* Skip offscreen layout & paint work for below-the-fold sections until scrolled near */
+body.corporate-light .services-section,
+body.corporate-light .process-section,
+body.corporate-light .tech-section,
+body.corporate-light .templates-section,
+body.corporate-light .portfolio-section,
+body.corporate-light .greviews-section,
+body.corporate-light .why-section,
+body.corporate-light .industries-section,
+body.corporate-light .team-section,
+body.corporate-light .cta-banner,
+body.corporate-light .careers-section,
+body.corporate-light .contact-section,
+body.corporate-light footer.footer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 680px;
+}
+
+/* Avoid holding permanent GPU layers on inactive hero slides */
+body.corporate-light .hero-slide:not(.active) .hero-slide-bg,
+body.corporate-light .hero-slide:not(.active) .hero-slide-video {
+  will-change: auto !important;
+}
+
+/* Pause marquee animation automatically when scrolled out of viewport */
+.marquee-strip.is-offscreen .marquee-track {
+  animation-play-state: paused !important;
 }
 
 

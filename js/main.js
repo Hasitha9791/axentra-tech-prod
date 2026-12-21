@@ -1,49 +1,41 @@
 "use strict";
+let _emailJsLoadPromise = null;
+function ensureEmailJsLoaded() {
+  if (window.emailjs) return Promise.resolve(window.emailjs);
+  if (_emailJsLoadPromise) return _emailJsLoadPromise;
+  _emailJsLoadPromise = new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = "https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js";
+    script.async = true;
+    script.onload = () => (window.emailjs ? resolve(window.emailjs) : reject(new Error("EmailJS unavailable")));
+    script.onerror = () => reject(new Error("Failed to load EmailJS"));
+    document.head.appendChild(script);
+  });
+  return _emailJsLoadPromise;
+}
+
 function initPreloader() {
   const e = document.getElementById("preloader");
   if (!e) return;
   const t = e.querySelector(".preloader-bar span"),
     n = e.querySelector(".preloader-percent");
-  let o = 0,
-    r = !1;
-  function i(val) {
-    o = Math.min(val, 100);
-    if (t) t.style.width = o + "%";
-    if (n) n.textContent = Math.round(o) + "%";
-  }
-  document.body.style.overflow = "hidden";
-  
-  // Snappy, high-speed ticker
-  const s = setInterval(() => {
-    if (o < 90) {
-      i(o + (18 * Math.random() + 8));
-    } else {
-      clearInterval(s);
-    }
-  }, 15);
+  let dismissed = false;
 
-  function a() {
-    if (r) return;
-    r = !0;
-    clearInterval(s);
-    i(100);
+  function dismiss() {
+    if (dismissed) return;
+    dismissed = true;
+    if (t) t.style.width = "100%";
+    if (n) n.textContent = "100%";
+    e.classList.add("hidden");
+    document.body.style.overflow = "";
     setTimeout(() => {
-      e.classList.add("hidden");
-      document.body.style.overflow = "";
-      setTimeout(() => {
-        if (e) e.style.display = "none";
-      }, 400);
-    }, 120);
+      if (e) e.style.display = "none";
+    }, 220);
   }
 
-  if (document.readyState === "interactive" || document.readyState === "complete") {
-    setTimeout(a, 80);
-  } else {
-    document.addEventListener("DOMContentLoaded", () => setTimeout(a, 80));
-    window.addEventListener("load", () => setTimeout(a, 60));
-  }
-  // Hard fallback timeout so it never blocks mobile users
-  setTimeout(a, 400);
+  // Dismiss immediately on first animation frame so LCP/FCP are never delayed
+  requestAnimationFrame(dismiss);
+  setTimeout(dismiss, 180);
 }
 function initNavbar() {
   const e = document.getElementById("navbar");
@@ -274,7 +266,10 @@ function initContactForm() {
     };
   ["name", "email", "message"].forEach((e) => {
     const t = document.getElementById(e);
-    t && t.addEventListener("input", () => o(e));
+    if (t) {
+      t.addEventListener("input", () => o(e));
+      t.addEventListener("focus", () => { ensureEmailJsLoaded().catch(() => {}); }, { once: true });
+    }
   });
   e.addEventListener("submit", (r) => {
     r.preventDefault();
@@ -302,35 +297,37 @@ function initContactForm() {
     )
       return;
     const c = e.querySelector('[type="submit"]');
-    ((c.disabled = !0),
-      (c.querySelector("span").textContent = "Sending..."),
-      emailjs.init(EMAILJS_CONFIG.PUBLIC_KEY));
+    c.disabled = true;
+    c.querySelector("span").textContent = "Sending...";
     const d = e.querySelector("#phone"),
       m = e.querySelector("#service"),
       u = e.querySelector("#budget");
-    emailjs
-      .send(EMAILJS_CONFIG.SERVICE_ID, EMAILJS_CONFIG.TEMPLATE_ID, {
-        from_name: s.value.trim(),
-        from_email: a.value.trim(),
-        phone: d ? d.value.trim() : "Not provided",
-        service: m ? m.value : "Not specified",
-        budget: u ? u.value : "Not specified",
-        message: l.value.trim(),
+    ensureEmailJsLoaded()
+      .then((sdk) => {
+        sdk.init(EMAILJS_CONFIG.PUBLIC_KEY);
+        return sdk.send(EMAILJS_CONFIG.SERVICE_ID, EMAILJS_CONFIG.TEMPLATE_ID, {
+          from_name: s.value.trim(),
+          from_email: a.value.trim(),
+          phone: d ? d.value.trim() : "Not provided",
+          service: m ? m.value : "Not specified",
+          budget: u ? u.value : "Not specified",
+          message: l.value.trim(),
+        });
       })
       .then(() => {
         (e.reset(),
           (c.disabled = !1),
-          (c.querySelector("span").textContent = "Send Message"),
+          (c.querySelector("span").textContent = "Send Project Inquiry"),
           t &&
             ((t.style.display = "flex"),
             setTimeout(() => {
               t.style.display = "none";
             }, 5e3)));
       })
-      .catch((e) => {
-        (console.error("EmailJS error:", e),
+      .catch((err) => {
+        (console.error("EmailJS error:", err),
           (c.disabled = !1),
-          (c.querySelector("span").textContent = "Send Message"),
+          (c.querySelector("span").textContent = "Send Project Inquiry"),
           alert(
             "Sorry, something went wrong. Please email us directly at axentrat@gmail.com",
           ));
@@ -885,40 +882,36 @@ function initQuickQuoteModal() {
       TEMPLATE_ID: "template_q4b2wh5"
     };
 
-    if (window.emailjs) {
-      emailjs.init(EMAILJS_CONFIG.PUBLIC_KEY);
-      emailjs
-        .send(EMAILJS_CONFIG.SERVICE_ID, EMAILJS_CONFIG.TEMPLATE_ID, {
+    ensureEmailJsLoaded()
+      .then((sdk) => {
+        sdk.init(EMAILJS_CONFIG.PUBLIC_KEY);
+        return sdk.send(EMAILJS_CONFIG.SERVICE_ID, EMAILJS_CONFIG.TEMPLATE_ID, {
           from_name: nameInput.value.trim(),
           from_email: contactInput.value.trim(),
           phone: contactInput.value.trim(),
           service: serviceInput ? serviceInput.value : "General",
           budget: "Quick Quote Request",
           message: detailsInput.value.trim(),
-        })
-        .then(() => {
-          form.reset();
-          submitBtn.disabled = false;
-          btnSpan.textContent = originalText;
-          if (successBox) {
-            successBox.style.display = "flex";
-            setTimeout(() => {
-              successBox.style.display = "none";
-              closeModal();
-            }, 3000);
-          }
-        })
-        .catch(() => {
-          // Fallback gracefully to WhatsApp if EmailJS is blocked
-          submitBtn.disabled = false;
-          btnSpan.textContent = originalText;
-          if (whatsappBtn) whatsappBtn.click();
         });
-    } else {
-      if (whatsappBtn) whatsappBtn.click();
-      submitBtn.disabled = false;
-      btnSpan.textContent = originalText;
-    }
+      })
+      .then(() => {
+        form.reset();
+        submitBtn.disabled = false;
+        btnSpan.textContent = originalText;
+        if (successBox) {
+          successBox.style.display = "flex";
+          setTimeout(() => {
+            successBox.style.display = "none";
+            closeModal();
+          }, 3000);
+        }
+      })
+      .catch(() => {
+        // Fallback gracefully to WhatsApp if EmailJS is unavailable
+        submitBtn.disabled = false;
+        btnSpan.textContent = originalText;
+        if (whatsappBtn) whatsappBtn.click();
+      });
   });
 }
 
@@ -2175,47 +2168,63 @@ function initShowcaseSlider() {
     video.playsInline = true;
     video.setAttribute("muted", "");
     video.setAttribute("playsinline", "");
+    video.setAttribute("webkit-playsinline", "true");
+    video.setAttribute("x5-playsinline", "true");
     const playPromise = video.play();
-    if (playPromise && typeof playPromise.catch === "function") {
-      playPromise.catch(() => {
-        // Retry automatically once buffered frames are ready or on first user gesture
-        video.addEventListener(
-          "canplay",
-          () => {
-            if (!isVideoUserPaused && isHeroInView && !document.hidden) {
-              const retry = video.play();
-              if (retry && typeof retry.catch === "function") retry.catch(() => {});
-            }
-          },
-          { once: true }
-        );
-      });
+    if (playPromise && typeof playPromise.then === "function") {
+      playPromise
+        .then(() => {
+          if (video.readyState >= 2) {
+            video.classList.remove("is-error");
+            video.classList.add("is-ready");
+          }
+        })
+        .catch(() => {
+          // Keep clean fallback backdrop visible until playback unlocks on user gesture or buffer ready
+          video.classList.remove("is-ready");
+          video.addEventListener(
+            "canplay",
+            () => {
+              if (!isVideoUserPaused && isHeroInView && !document.hidden) {
+                const retry = video.play();
+                if (retry && typeof retry.catch === "function") retry.catch(() => {});
+              }
+            },
+            { once: true }
+          );
+        });
     }
   }
 
-  // Prepare each slide video; fall back to still backdrop image only on genuine stream error
+  // Prepare each slide video; smoothly fade in only when actual frames are playing
   slideVideos.forEach((video) => {
     video.defaultMuted = true;
     video.muted = true;
     video.playsInline = true;
     video.setAttribute("muted", "");
     video.setAttribute("playsinline", "");
+    video.setAttribute("webkit-playsinline", "true");
+    video.setAttribute("x5-playsinline", "true");
 
     const markReady = () => {
-      video.classList.remove("is-error");
-      video.classList.add("is-ready");
+      if (!video.paused && !video.ended && video.readyState >= 2) {
+        video.classList.remove("is-error");
+        video.classList.add("is-ready");
+      }
     };
     const markError = () => {
       video.classList.add("is-error");
       video.classList.remove("is-ready");
     };
 
-    if (video.readyState >= 2) {
-      markReady();
-    } else {
-      video.addEventListener("loadeddata", markReady, { once: true });
-      video.addEventListener("canplay", markReady, { once: true });
-    }
+    video.addEventListener("playing", markReady);
+    video.addEventListener("timeupdate", () => {
+      if (video.currentTime > 0 && !video.classList.contains("is-ready")) {
+        markReady();
+      }
+    });
+    video.addEventListener("loadeddata", markReady);
+    video.addEventListener("canplay", markReady);
     video.addEventListener("error", markError);
     const sourceEl = video.querySelector("source");
     if (sourceEl) {
@@ -2226,6 +2235,7 @@ function initShowcaseSlider() {
   function syncSlideVideos() {
     if (!slideVideos.length) return;
     const shouldPlayActive = !isVideoUserPaused && isHeroInView && !document.hidden;
+    const nextIndex = (currentIndex + 1) % slides.length;
     slides.forEach((slide, i) => {
       const video = slide.querySelector(".hero-slide-video");
       if (!video) return;
@@ -2235,17 +2245,21 @@ function initShowcaseSlider() {
         }
         tryPlayVideo(video);
       } else {
+        if (i === nextIndex && video.readyState === 0) {
+          video.load();
+        }
         video.pause();
       }
     });
   }
 
-  // Unlock playback on first user interaction if browser autoplay policy deferred it
+  // Unlock playback on first mobile/desktop user interaction if autoplay policy deferred it
   const unlockAutoplay = () => {
     syncSlideVideos();
   };
   document.addEventListener("pointerdown", unlockAutoplay, { once: true, passive: true });
   document.addEventListener("touchstart", unlockAutoplay, { once: true, passive: true });
+  document.addEventListener("scroll", unlockAutoplay, { once: true, passive: true });
   document.addEventListener("keydown", unlockAutoplay, { once: true, passive: true });
 
   function updateVideoToggleUI() {
@@ -2426,10 +2440,13 @@ function initShowcaseSlider() {
     });
   });
 
-  // Pause on hover
+  // Pause on hover (desktop pointer devices only — never stall slideshow on mobile taps)
   const heroSection = slider.closest(".hero") || slider;
-  heroSection.addEventListener("mouseenter", pauseTimer);
-  heroSection.addEventListener("mouseleave", resumeTimer);
+  const hasDesktopHover = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  if (hasDesktopHover) {
+    heroSection.addEventListener("mouseenter", pauseTimer);
+    heroSection.addEventListener("mouseleave", resumeTimer);
+  }
 
   // Pause auto-play & videos when hero section is scrolled off-screen
   if ("IntersectionObserver" in window) {
@@ -2974,10 +2991,11 @@ function initGoogleReviews() {
 }
 
 /* ====================================================================
-   EXECUTIVE WINTER SNOWFALL & SUBTLE HOLIDAY SHIMMER ENGINE
+   EXECUTIVE WINTER SNOWFALL & SUBTLE HOLIDAY SHIMMER ENGINE (SPRITE-CACHED)
    ==================================================================== */
 function initCorporateChristmasSnow() {
   if (!document.body.classList.contains("christmas-corporate")) return;
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const canvas = document.getElementById("snow-canvas");
   if (!canvas) return;
   const ctx = canvas.getContext("2d", { alpha: true });
@@ -2989,13 +3007,95 @@ function initCorporateChristmasSnow() {
   let dpr = 1;
   let flakes = [];
   let rafId = null;
-  let isVisible = true;
+  let isVisible = !document.hidden;
   let isPaused = false;
+  let lastFrameTs = 0;
+  let resizeTimer = null;
+  const TARGET_FRAME_MS = 1000 / 32; // Smooth 30-32fps saves >50% CPU/GPU vs uncapped 60-144Hz
+
+  // Pre-render each ornament/snowflake type ONCE onto tiny offscreen sprites
+  function makeSprite(size, drawFn) {
+    const c = document.createElement("canvas");
+    c.width = size;
+    c.height = size;
+    const sctx = c.getContext("2d");
+    drawFn(sctx, size * 0.5, size * 0.5, size * 0.38);
+    return c;
+  }
+
+  const crystalSprite = makeSprite(36, (s, cx, cy, r) => {
+    s.translate(cx, cy);
+    s.strokeStyle = "rgba(14, 165, 233, 0.72)";
+    s.lineWidth = 1.6;
+    s.lineCap = "round";
+    for (let i = 0; i < 6; i++) {
+      s.rotate(Math.PI / 3);
+      s.beginPath();
+      s.moveTo(0, 0);
+      s.lineTo(0, -r);
+      s.moveTo(0, -r * 0.58);
+      s.lineTo(-r * 0.26, -r * 0.80);
+      s.moveTo(0, -r * 0.58);
+      s.lineTo(r * 0.26, -r * 0.80);
+      s.stroke();
+    }
+    s.beginPath();
+    s.arc(0, 0, r * 0.24, 0, Math.PI * 2);
+    s.fillStyle = "rgba(255, 255, 255, 0.95)";
+    s.fill();
+  });
+
+  const sparkSprite = makeSprite(24, (s, cx, cy, r) => {
+    s.translate(cx, cy);
+    s.beginPath();
+    s.moveTo(0, -r);
+    s.quadraticCurveTo(r * 0.2, -r * 0.2, r, 0);
+    s.quadraticCurveTo(r * 0.2, r * 0.2, 0, r);
+    s.quadraticCurveTo(-r * 0.2, r * 0.2, -r, 0);
+    s.quadraticCurveTo(-r * 0.2, -r * 0.2, 0, -r);
+    s.closePath();
+    s.fillStyle = "rgba(217, 164, 32, 0.88)";
+    s.fill();
+  });
+
+  const baubleSprites = [
+    { r: 185, g: 28, b: 28 },
+    { r: 5, g: 150, b: 105 },
+    { r: 212, g: 160, b: 23 }
+  ].map((col) =>
+    makeSprite(32, (s, cx, cy, r) => {
+      s.translate(cx, cy);
+      s.fillStyle = "rgba(212, 160, 23, 0.95)";
+      s.fillRect(-r * 0.28, -r - r * 0.26, r * 0.56, r * 0.30);
+      const g = s.createRadialGradient(-r * 0.3, -r * 0.3, r * 0.1, 0, 0, r);
+      g.addColorStop(0, "rgba(255, 255, 255, 0.95)");
+      g.addColorStop(0.45, `rgba(${col.r}, ${col.g}, ${col.b}, 0.68)`);
+      g.addColorStop(1, `rgba(${col.r}, ${col.g}, ${col.b}, 0.38)`);
+      s.beginPath();
+      s.arc(0, 0, r, 0, Math.PI * 2);
+      s.fillStyle = g;
+      s.fill();
+      s.strokeStyle = `rgba(${col.r}, ${col.g}, ${col.b}, 0.58)`;
+      s.lineWidth = 1.1;
+      s.stroke();
+    })
+  );
+
+  const orbSprite = makeSprite(20, (s, cx, cy, r) => {
+    const g = s.createRadialGradient(cx, cy, 0, cx, cy, r * 1.25);
+    g.addColorStop(0, "rgba(255, 255, 255, 0.95)");
+    g.addColorStop(0.55, "rgba(186, 230, 253, 0.65)");
+    g.addColorStop(1, "rgba(186, 230, 253, 0)");
+    s.beginPath();
+    s.arc(cx, cy, r * 1.25, 0, Math.PI * 2);
+    s.fillStyle = g;
+    s.fill();
+  });
 
   function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
     width = window.innerWidth;
     height = window.innerHeight;
+    dpr = width < 640 ? Math.min(window.devicePixelRatio || 1, 1.5) : Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
     canvas.style.width = width + "px";
@@ -3004,9 +3104,9 @@ function initCorporateChristmasSnow() {
   }
 
   function getFlakeCount() {
-    if (width < 640) return 24;
-    if (width < 1024) return 38;
-    return 52;
+    if (width < 640) return 18;
+    if (width < 1024) return 30;
+    return 44;
   }
 
   function createFlake(initialSpread) {
@@ -3021,32 +3121,35 @@ function initCorporateChristmasSnow() {
         : "orb";
     const size =
       kind === "crystal"
-        ? Math.random() * 5.8 + 5.8
+        ? Math.random() * 10 + 13
         : kind === "bauble"
-        ? Math.random() * 3.5 + 5.2
+        ? Math.random() * 6 + 12
         : kind === "spark"
-        ? Math.random() * 3.2 + 3.6
-        : Math.random() * 2.8 + 1.8;
+        ? Math.random() * 5 + 8
+        : Math.random() * 6 + 6;
 
-    const baubleColors = [
-      { r: 185, g: 28, b: 28 },   // Holiday Crimson
-      { r: 5, g: 150, b: 105 },   // Pine Emerald
-      { r: 212, g: 160, b: 23 }   // Champagne Gold
-    ];
+    const sprite =
+      kind === "crystal"
+        ? crystalSprite
+        : kind === "spark"
+        ? sparkSprite
+        : kind === "bauble"
+        ? baubleSprites[Math.floor(Math.random() * baubleSprites.length)]
+        : orbSprite;
 
     return {
       kind,
+      sprite,
       x: Math.random() * width,
-      y: initialSpread ? Math.random() * height : -size * 2 - Math.random() * 40,
+      y: initialSpread ? Math.random() * height : -size - Math.random() * 40,
       size,
-      vy: Math.random() * 0.52 + (kind === "bauble" ? 0.32 : kind === "crystal" ? 0.36 : 0.44),
-      swayAmp: Math.random() * 0.55 + 0.22,
-      swaySpeed: Math.random() * 0.014 + 0.007,
+      vy: (Math.random() * 0.52 + (kind === "bauble" ? 0.32 : kind === "crystal" ? 0.36 : 0.44)) * 60,
+      swayAmp: (Math.random() * 0.55 + 0.22) * 60,
+      swaySpeed: (Math.random() * 0.014 + 0.007) * 60,
       phase: Math.random() * Math.PI * 2,
       rot: Math.random() * Math.PI * 2,
-      rotSpeed: (Math.random() - 0.5) * 0.011,
-      alpha: kind === "crystal" ? Math.random() * 0.30 + 0.42 : Math.random() * 0.28 + 0.38,
-      baubleColor: baubleColors[Math.floor(Math.random() * baubleColors.length)]
+      rotSpeed: (Math.random() - 0.5) * 0.011 * 60,
+      alpha: kind === "crystal" ? Math.random() * 0.30 + 0.45 : Math.random() * 0.28 + 0.42
     };
   }
 
@@ -3058,114 +3161,43 @@ function initCorporateChristmasSnow() {
     }
   }
 
-  function drawCrystal(x, y, r, rot, alpha) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(rot);
-    ctx.strokeStyle = `rgba(14, 165, 233, ${(alpha * 0.65).toFixed(3)})`;
-    ctx.lineWidth = 1.15;
-    ctx.lineCap = "round";
-
-    for (let i = 0; i < 6; i++) {
-      ctx.rotate(Math.PI / 3);
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(0, -r);
-      ctx.moveTo(0, -r * 0.58);
-      ctx.lineTo(-r * 0.26, -r * 0.80);
-      ctx.moveTo(0, -r * 0.58);
-      ctx.lineTo(r * 0.26, -r * 0.80);
-      ctx.stroke();
-    }
-
-    // Bright frosted white center highlight (visible on both light sections & dark hero)
-    ctx.beginPath();
-    ctx.arc(0, 0, r * 0.22, 0, Math.PI * 2);
-    ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(1, alpha + 0.35).toFixed(3)})`;
-    ctx.fill();
-    ctx.restore();
-  }
-
-  function drawGoldSpark(x, y, r, rot, alpha) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(rot);
-    ctx.beginPath();
-    ctx.moveTo(0, -r);
-    ctx.quadraticCurveTo(r * 0.2, -r * 0.2, r, 0);
-    ctx.quadraticCurveTo(r * 0.2, r * 0.2, 0, r);
-    ctx.quadraticCurveTo(-r * 0.2, r * 0.2, -r, 0);
-    ctx.quadraticCurveTo(-r * 0.2, -r * 0.2, 0, -r);
-    ctx.closePath();
-    ctx.fillStyle = `rgba(217, 164, 32, ${(alpha * 0.82).toFixed(3)})`;
-    ctx.fill();
-    ctx.restore();
-  }
-
-  function drawBauble(x, y, r, color, alpha) {
-    ctx.save();
-    ctx.translate(x, y);
-    // Tiny gold ornament cap
-    ctx.fillStyle = `rgba(212, 160, 23, ${(alpha * 0.95).toFixed(3)})`;
-    ctx.fillRect(-r * 0.28, -r - r * 0.26, r * 0.56, r * 0.30);
-
-    // Subtle festive bauble sphere
-    const grad = ctx.createRadialGradient(-r * 0.3, -r * 0.3, r * 0.1, 0, 0, r);
-    grad.addColorStop(0, "rgba(255, 255, 255, 0.92)");
-    grad.addColorStop(0.45, `rgba(${color.r}, ${color.g}, ${color.b}, ${(alpha * 0.62).toFixed(3)})`);
-    grad.addColorStop(1, `rgba(${color.r}, ${color.g}, ${color.b}, ${(alpha * 0.34).toFixed(3)})`);
-
-    ctx.beginPath();
-    ctx.arc(0, 0, r, 0, Math.PI * 2);
-    ctx.fillStyle = grad;
-    ctx.fill();
-    ctx.strokeStyle = `rgba(${color.r}, ${color.g}, ${color.b}, ${(alpha * 0.55).toFixed(3)})`;
-    ctx.lineWidth = 0.9;
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  function drawSnowOrb(x, y, r, alpha) {
-    const grad = ctx.createRadialGradient(x, y, 0, x, y, r * 1.4);
-    grad.addColorStop(0, `rgba(255, 255, 255, ${Math.min(0.95, alpha + 0.28).toFixed(3)})`);
-    grad.addColorStop(0.55, `rgba(186, 230, 253, ${(alpha * 0.65).toFixed(3)})`);
-    grad.addColorStop(1, "rgba(186, 230, 253, 0)");
-    ctx.beginPath();
-    ctx.arc(x, y, r * 1.4, 0, Math.PI * 2);
-    ctx.fillStyle = grad;
-    ctx.fill();
-  }
-
-  function loop() {
+  function loop(ts) {
     if (!isVisible || isPaused) return;
+    rafId = requestAnimationFrame(loop);
+
+    if (lastFrameTs && ts - lastFrameTs < TARGET_FRAME_MS) return;
+    const dt = lastFrameTs ? Math.min(0.08, (ts - lastFrameTs) / 1000) : 0.032;
+    lastFrameTs = ts;
+
     ctx.clearRect(0, 0, width, height);
 
     for (let i = 0; i < flakes.length; i++) {
       const f = flakes[i];
-      f.phase += f.swaySpeed;
-      f.rot += f.rotSpeed;
-      f.x += Math.sin(f.phase) * f.swayAmp;
-      f.y += f.vy;
+      f.phase += f.swaySpeed * dt;
+      f.rot += f.rotSpeed * dt;
+      f.x += Math.sin(f.phase) * f.swayAmp * dt;
+      f.y += f.vy * dt;
 
-      if (f.y > height + f.size * 2) {
+      if (f.y > height + f.size) {
         flakes[i] = createFlake(false);
         continue;
       }
-      if (f.x < -f.size * 2) f.x = width + f.size;
-      if (f.x > width + f.size * 2) f.x = -f.size;
+      if (f.x < -f.size) f.x = width + f.size;
+      if (f.x > width + f.size) f.x = -f.size;
 
-      if (f.kind === "crystal") {
-        drawCrystal(f.x, f.y, f.size, f.rot, f.alpha);
-      } else if (f.kind === "spark") {
-        drawGoldSpark(f.x, f.y, f.size, f.rot, f.alpha);
-      } else if (f.kind === "bauble") {
-        drawBauble(f.x, f.y, f.size, f.baubleColor, f.alpha);
+      const half = f.size * 0.5;
+      ctx.globalAlpha = f.alpha;
+      if (f.kind === "crystal" || f.kind === "spark") {
+        ctx.save();
+        ctx.translate(f.x, f.y);
+        ctx.rotate(f.rot);
+        ctx.drawImage(f.sprite, -half, -half, f.size, f.size);
+        ctx.restore();
       } else {
-        drawSnowOrb(f.x, f.y, f.size, f.alpha);
+        ctx.drawImage(f.sprite, f.x - half, f.y - half, f.size, f.size);
       }
     }
-
-    rafId = requestAnimationFrame(loop);
+    ctx.globalAlpha = 1;
   }
 
   if (toggleBtn) {
@@ -3179,14 +3211,21 @@ function initCorporateChristmasSnow() {
         if (rafId) cancelAnimationFrame(rafId);
         ctx.clearRect(0, 0, width, height);
       } else if (isVisible) {
+        lastFrameTs = 0;
         rafId = requestAnimationFrame(loop);
       }
     });
   }
 
+  let prevWidth = window.innerWidth;
   window.addEventListener("resize", () => {
-    resize();
-    spawnFlakes();
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      const wChanged = Math.abs(window.innerWidth - prevWidth) > 10;
+      prevWidth = window.innerWidth;
+      resize();
+      if (wChanged) spawnFlakes();
+    }, 160);
   }, { passive: true });
 
   document.addEventListener("visibilitychange", () => {
@@ -3195,6 +3234,7 @@ function initCorporateChristmasSnow() {
       if (rafId) cancelAnimationFrame(rafId);
     } else {
       isVisible = true;
+      lastFrameTs = 0;
       if (!isPaused) {
         cancelAnimationFrame(rafId);
         rafId = requestAnimationFrame(loop);
@@ -3207,27 +3247,25 @@ function initCorporateChristmasSnow() {
   rafId = requestAnimationFrame(loop);
 }
 
-function initSantaFlight() {
-  if (!document.body.classList.contains("christmas-corporate")) return;
-  const rig = document.getElementById("santa-flight-rig");
-  if (!rig) return;
-
-  const desktopAltitudes = ["88px", "134px", "106px"];
-  const mobileAltitudes = ["76px", "104px", "86px"];
-  let passIndex = 0;
-
-  rig.addEventListener("animationiteration", () => {
-    passIndex = (passIndex + 1) % desktopAltitudes.length;
-    rig.style.setProperty("--santa-top", desktopAltitudes[passIndex]);
-    rig.style.setProperty("--santa-top-mobile", mobileAltitudes[passIndex]);
-  });
+function initMarqueePerf() {
+  const strip = document.querySelector(".marquee-strip");
+  if (!strip || !("IntersectionObserver" in window)) return;
+  const obs = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        strip.classList.toggle("is-offscreen", !entry.isIntersecting);
+      });
+    },
+    { threshold: 0 }
+  );
+  obs.observe(strip);
 }
 
 document.addEventListener("DOMContentLoaded", () => {
   (initPreloader(),
     initTechKineticCanvas(),
     initCorporateChristmasSnow(),
-    initSantaFlight(),
+    initMarqueePerf(),
     initNavbar(),
     initHamburger(),
     initParticles(),

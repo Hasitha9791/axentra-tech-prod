@@ -291,120 +291,26 @@ body.corporate-light.christmas-corporate .marquee-strip {
 }
 
 /* --------------------------------------------------------------------------
-   6. PERIODIC FULL-SCREEN FLYING SANTA, REINDEER & MERRY CHRISTMAS BANNER
+   6. LIVE 60FPS CANVAS FLYING SANTA, ARTICULATED REINDEER & STARDUST LAYER
    -------------------------------------------------------------------------- */
-.santa-flight-layer {
+.santa-canvas {
   display: none;
 }
 
-body.christmas-corporate .santa-flight-layer {
+body.christmas-corporate .santa-canvas {
   display: block;
   position: fixed;
   inset: 0;
+  width: 100vw;
+  height: 100vh;
   z-index: 940;
   pointer-events: none;
-  overflow: hidden;
   user-select: none;
   -webkit-user-select: none;
 }
 
-body.christmas-corporate .santa-flight-rig {
-  position: absolute;
-  top: var(--santa-top, 88px);
-  left: 0;
-  width: 410px;
-  max-width: 82vw;
-  opacity: 0;
-  will-change: transform, opacity;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  animation: santaFullScreenGlide 26s linear 0.9s infinite;
-}
-
-body.christmas-corporate .santa-flight-svg {
-  width: 100%;
-  height: auto;
-  display: block;
-  overflow: visible;
-  will-change: transform;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  animation: santaGentleFloat 4.6s ease-in-out infinite;
-}
-
-/* Pure Constant-Velocity Horizontal Glide (Zero Jitter, Zero Sharp Turns) */
-@keyframes santaFullScreenGlide {
-  0% {
-    transform: translate3d(-450px, 0, 0);
-    opacity: 0;
-  }
-  3% {
-    opacity: 0.98;
-  }
-  55% {
-    opacity: 0.98;
-  }
-  58% {
-    transform: translate3d(calc(100vw + 70px), 0, 0);
-    opacity: 0;
-  }
-  100% {
-    transform: translate3d(calc(100vw + 70px), 0, 0);
-    opacity: 0;
-  }
-}
-
-/* Smooth Sine-Curve Vertical Float (No Shaking or Sub-Pixel SVG Rotation) */
-@keyframes santaGentleFloat {
-  0%, 100% {
-    transform: translate3d(0, 0, 0);
-  }
-  50% {
-    transform: translate3d(0, -6px, 0);
-  }
-}
-
-/* Opacity-Only Glow & Sparkle Twinkle (Zero Pixel Shift) */
-body.christmas-corporate .rudolph-nose-glow {
-  animation: rudolphPulse 1.8s ease-in-out infinite;
-}
-
-body.christmas-corporate .santa-sparkle {
-  animation: santaSparkleTwinkle 2.2s ease-in-out infinite;
-}
-body.christmas-corporate .santa-sparkle.s2 { animation-delay: 0.5s; }
-body.christmas-corporate .santa-sparkle.s3 { animation-delay: 1s; }
-body.christmas-corporate .santa-sparkle.s4 { animation-delay: 1.5s; }
-
-@keyframes rudolphPulse {
-  0%, 100% {
-    opacity: 0.65;
-  }
-  50% {
-    opacity: 1;
-  }
-}
-
-@keyframes santaSparkleTwinkle {
-  0%, 100% {
-    opacity: 0.35;
-  }
-  50% {
-    opacity: 1;
-  }
-}
-
-@media (max-width: 768px) {
-  body.christmas-corporate .santa-flight-rig {
-    top: var(--santa-top-mobile, 76px);
-    width: 285px;
-    max-width: 78vw;
-    animation-duration: 21s;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  body.christmas-corporate .santa-flight-layer {
+  body.christmas-corporate .santa-canvas {
     display: none !important;
   }
 }
